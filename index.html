@@ -6,7 +6,7 @@
   <title>Walimatul 'Urs</title>
   <meta name="description" content="Uleman Pernikahan Yogas & Novi — Saptu, 12 Désémber 2026.">
 
-  <!-- Open Graph & Thumbnail Preview untuk WhatsApp -->
+  <!-- Open Graph & Thumbnail Preview untuk WhatsApp / Messenger -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yogas-novi.github.io/Uleman.walimatul-urs/">
   <meta property="og:title" content="Walimatul 'Urs">
@@ -25,10 +25,10 @@
   <meta name="twitter:image" content="https://yogas-novi.github.io/Uleman.walimatul-urs/Tubnail1x1.png">
 
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400;500;600;700&amp;family=Libre+Franklin:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;display=swap" rel="stylesheet">
-  <!-- Deteksi parameter ?to= sejak awal sebelum render agar bar pembuat link tidak muncul sekilas saat dibuka tamu -->
+  <!-- Mode admin hanya aktif jika URL memiliki ?admin=1 -->
   <script>
-    if (new URLSearchParams(window.location.search).has("to")) {
-      document.documentElement.classList.add("has-guest-param");
+    if (new URLSearchParams(window.location.search).get("admin") === "1") {
+      document.documentElement.classList.add("is-admin-mode");
     }
   </script>
   <style>
@@ -42,9 +42,13 @@
     button,input,select,textarea{font:inherit}
     button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
-    /* Langsung sembunyikan bar admin dan rapikan posisi amplop jika URL memiliki parameter ?to= */
-    html.has-guest-param #adminLinkBuilder{display:none !important}
-    html.has-guest-param #envelopeOverlay{top:0 !important}
+    /* Sembunyikan bar pembuat link secara default agar tamu yang klik kartu preview tetap masuk ke undangan bersih */
+    #adminLinkBuilder{display:none}
+    #envelopeOverlay{top:0 !important}
+
+    /* Tampilkan bar pembuat link hanya ketika ?admin=1 */
+    html.is-admin-mode #adminLinkBuilder{display:block}
+    html.is-admin-mode #envelopeOverlay{top:85px !important}
 
     /* Latar Utama Bernuansa Alam Sunda dengan Palet Warna Tetap */
     .page-shell{
@@ -610,7 +614,7 @@
       </div>
     </div>
 
-    <div id="envelopeOverlay" class="envelope-overlay" role="dialog" aria-modal="true" aria-labelledby="envelope-title" style="top: 85px;">
+    <div id="envelopeOverlay" class="envelope-overlay" role="dialog" aria-modal="true" aria-labelledby="envelope-title" style="top: 0;">
      <div class="envelope">
       <div class="envelope-letter">
        <div class="ornament-crown" aria-hidden="true">
@@ -902,7 +906,7 @@
       const wishesEndpoint = "https://script.google.com/macros/s/AKfycbxqv0npghxdiZUMhducL9IGV7CbKwTPACul5NuNTRc6oGvWNbn5Afqvr9ivmREnqf5d/exec";
 
       const params = new URLSearchParams(window.location.search);
-      const hasGuestParam = params.has("to");
+      const isAdminMode = params.get("admin") === "1";
       const initialGuestName = params.get("to") || "";
 
       const byId = id => document.getElementById(id);
@@ -921,10 +925,12 @@
       function setupAdminBuilder() {
         const adminPanel = byId("adminLinkBuilder");
         const overlay = byId("envelopeOverlay");
-        if (hasGuestParam) {
+        if (!isAdminMode) {
           if (adminPanel) adminPanel.style.display = "none";
           if (overlay) overlay.style.top = "0px";
         } else {
+          if (adminPanel) adminPanel.style.display = "block";
+          if (overlay) overlay.style.top = "85px";
           const customInput = byId("customGuestInput");
           const copyBtn = byId("copyCustomLinkBtn");
           if (customInput) {
